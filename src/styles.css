@@ -1213,9 +1213,6 @@ dialog :focus-visible {
   }
   .mobile-book {
     display: block;
-    position: fixed;
-    z-index: 4;
-    inset: auto 0 0;
     padding: 6px 14px max(7px, env(safe-area-inset-bottom, 0px));
     background: var(--forest);
     border-top: 1px solid var(--olive-raised);
@@ -1230,6 +1227,106 @@ dialog :focus-visible {
   .viewer-foot {
     align-items: start;
     flex-direction: column;
+  }
+}
+
+.site-dock {
+  position: sticky;
+  z-index: 6;
+  bottom: 20px;
+  pointer-events: none;
+}
+.cookie-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  width: fit-content;
+  max-width: min(calc(100% - var(--gutter) * 2), 44rem);
+  margin-left: var(--gutter);
+  padding: 14px 18px;
+  border: 1px solid var(--olive-raised);
+  border-top: 2px solid var(--brass);
+  box-shadow: 0 -4px 24px #14170d33;
+  font-size: 0.88rem;
+  pointer-events: auto;
+}
+.cookie-banner h2 {
+  font-size: 1.35rem;
+  letter-spacing: 0;
+}
+.cookie-banner p {
+  margin-block: 4px;
+}
+.cookie-actions {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  justify-items: start;
+}
+.cookie-banner .action,
+.map-choice .action {
+  min-height: 44px;
+}
+.cookie-close {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+  cursor: pointer;
+}
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 19px;
+}
+.map-choice {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 18px;
+}
+.privacy-page {
+  max-width: 760px;
+  padding-block: clamp(32px, 6vw, 80px);
+}
+.privacy-page h1 {
+  font-size: clamp(2.3rem, 6vw, 4.5rem);
+  margin-bottom: 22px;
+}
+.privacy-page h2 {
+  font-size: clamp(1.55rem, 3vw, 2.3rem);
+  margin-bottom: 10px;
+}
+.privacy-page section {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+.privacy-page p + p {
+  margin-top: 10px;
+}
+@media (max-width: 530px) {
+  .cookie-banner {
+    flex-wrap: wrap;
+    width: 92%;
+    max-width: none;
+    margin-left: 0;
+    padding: 10px 14px max(10px, env(safe-area-inset-bottom, 0px));
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .cookie-banner:has(+ .mobile-book:not([hidden])) {
+    padding-bottom: 10px;
+  }
+  .cookie-actions {
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .mobile-book {
+    pointer-events: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {

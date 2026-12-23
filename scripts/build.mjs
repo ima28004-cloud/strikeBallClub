@@ -31,10 +31,10 @@ const options = {
       setup(builder) {
         builder.onEnd(async (result) => {
           if (result.errors.length) return;
-          const template = await readFile(
-            resolve(root, "template.html"),
-            "utf8",
-          );
+          const [template, privacyContent] = await Promise.all([
+            readFile(resolve(root, "template.html"), "utf8"),
+            readFile(resolve(root, "src/privacy.html"), "utf8"),
+          ]);
           const css = result.outputFiles.find((file) =>
             file.path.endsWith(".css"),
           ).text;
@@ -44,15 +44,26 @@ const options = {
           const reload = serve
             ? 'new EventSource("/esbuild").addEventListener("change", () => location.reload());'
             : "";
-          const page = template
-            .replace("<!-- styles -->", () => `<style>\n${css}\n</style>`)
+          const styledTemplate = template.replace(
+            "<!-- styles -->",
+            () => `<style>\n${css}\n</style>`,
+          );
+          const page = styledTemplate
             .replace(
               "<!-- application -->",
               () =>
                 `<script>\n${js.replace(/<\/script/gi, "<\\/script")}\n${reload}\n</script>`,
             );
-          await writeFile(resolve(dist, "index.html"), page);
-          if (!serve) await writeFile(resolve(dist, "airsoft.html"), page);
+          const privacyPage = styledTemplate
+            .replace(/<title>.*?<\/title>/, "<title>Cookie и персональные данные — Страйкбольный клуб</title>")
+            .replace(/^<meta name="(?:description|yandex-metrika-id)"[^>]*>\n/gm, "")
+            .replace('<div id="root"></div>', () => privacyContent.trimEnd())
+            .replace("<!-- application -->", "");
+          await Promise.all([
+            writeFile(resolve(dist, "index.html"), page),
+            writeFile(resolve(dist, "airsoft.html"), page),
+            writeFile(resolve(dist, "privacy.html"), privacyPage),
+          ]);
         });
       },
     },
@@ -70,5 +81,5 @@ if (serve) {
   console.log(`http://127.0.0.1:${port}/`);
 } else {
   await build(options);
-  console.log("dist/index.html");
+  console.log("dist/index.html, dist/airsoft.html, dist/privacy.html");
 }

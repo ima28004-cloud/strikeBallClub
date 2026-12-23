@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { clubMessages } from "./club.js";
 import CoverImage from "./assets/cover.webp";
 import FirstGameImage from "./assets/first-game.webp";
@@ -153,7 +154,11 @@ export function FirstGame() {
   );
 }
 
-export function Location() {
+export function Location({ mapAllowed }) {
+  const [openedHere, setOpenedHere] = useState(false);
+  const mapLink = useRef(null);
+  const showMap = mapAllowed || openedHere;
+
   return (
     <section
       className="location section"
@@ -181,15 +186,32 @@ export function Location() {
           </div>
         </div>
         <figure className="map-frame">
-          <iframe
-            title="Положение клуба на Яндекс Картах"
-            src="https://yandex.ru/map-widget/v1/?z=16&amp;ol=biz&amp;oid=35359491661"
-            width="750"
-            height="310"
-            loading="lazy"
-          ></iframe>
+          {showMap ? (
+            <iframe
+              title="Положение клуба на Яндекс Картах"
+              src="https://yandex.ru/map-widget/v1/?z=16&amp;ol=biz&amp;oid=35359491661"
+              width="750"
+              height="310"
+              referrerPolicy="no-referrer"
+            />
+          ) : (
+            <div className="map-choice">
+              <p id="map-notice">При открытии карты браузер подключится к сервису Яндекса.</p>
+              <button
+                className="action outline"
+                type="button"
+                aria-describedby="map-notice"
+                onClick={() => {
+                  setOpenedHere(true);
+                  mapLink.current.focus({ preventScroll: true });
+                }}
+              >
+                Показать карту
+              </button>
+            </div>
+          )}
           <figcaption>
-            <a href="https://yandex.ru/maps/org/straykbolny_klub_rtu_mirea/35359491661/">
+            <a ref={mapLink} href="https://yandex.ru/maps/org/straykbolny_klub_rtu_mirea/35359491661/">
               Открыть метку клуба
             </a>
           </figcaption>
@@ -270,7 +292,7 @@ export function Contact() {
   );
 }
 
-export function Footer() {
+export function Footer({ onCookieSettings }) {
   return (
     <footer className="footer dark">
       <div className="wrap footer-inner">
@@ -279,7 +301,13 @@ export function Footer() {
           Информация об услугах и ценах носит ознакомительный характер и не
           является публичной офертой.
         </small>
-        <a href="#top">К началу страницы</a>
+        <div className="footer-links">
+          <a href="./privacy.html">Cookie и персональные данные</a>
+          <button id="cookie-settings" className="cookie-close" type="button" onClick={onCookieSettings}>
+            Настройки cookie
+          </button>
+          <a href="#top">К началу страницы</a>
+        </div>
       </div>
     </footer>
   );
